@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Accent" />
+    <style name="Accent.GarrysMod" parent="@style/Accent">
+        <item name="android:colorAccent">#ff2d9cff</item>
+    </style>
+    <style name="Accent.HalfLife" parent="@style/Accent">
+        <item name="android:colorAccent">#fff58220</item>
+    </style>
+    <style name="Accent.Mint" parent="@style/Accent">
+        <item name="android:colorAccent">#ff73d5aa</item>
+    </style>
+    <style name="Accent.Portal" parent="@style/Accent">
+        <item name="android:colorAccent">#ff61d9f5</item>
+    </style>
+    <style name="Accent.Rose" parent="@style/Accent">
+        <item name="android:colorAccent">#fff28eb0</item>
+    </style>
+    <style name="Accent.Violet" parent="@style/Accent">
+        <item name="android:colorAccent">#ffb79aff</item>
+    </style>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#ff0b0e10</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:alertDialogTheme">@style/AppTheme.Dialog</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorControlNormal">#ff5b666f</item>
+        <item name="android:colorControlHighlight">#1fffffff</item>
+        <item name="android:colorAccent">#ff61d9f5</item>
+        <item name="android:statusBarColor">#ff0b0e10</item>
+        <item name="android:navigationBarColor">#ff0b0e10</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorBackgroundFloating">#ff1b2227</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="launcherEdge">#ff38434c</item>
+        <item name="launcherLine">#ff232b31</item>
+        <item name="launcherSurface">#ff12171b</item>
+    </style>
+    <style name="AppTheme.Dialog" parent="@android:style/ThemeOverlay.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_frame</item>
+        <item name="android:windowTitleStyle">@style/DialogTitle</item>
+        <item name="android:buttonBarButtonStyle">@style/DialogButton</item>
+    </style>
+    <style name="DialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+    <style name="DialogTitle">
+        <item name="android:textSize">19.0sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#ffe6eaed</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+    <style name="GameTheme" parent="@style/AppTheme">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="Palette" />
+    <style name="Palette.Charcoal" parent="@style/Palette">
+        <item name="android:colorBackground">#ff0b0e10</item>
+        <item name="android:colorBackgroundFloating">#ff1b2227</item>
+        <item name="launcherEdge">#ff38434c</item>
+        <item name="launcherLine">#ff232b31</item>
+        <item name="launcherSurface">#ff12171b</item>
+    </style>
+    <style name="Palette.Forest" parent="@style/Palette">
+        <item name="android:colorBackground">#ff0b1410</item>
+        <item name="android:colorBackgroundFloating">#ff1d2d24</item>
+        <item name="launcherEdge">#ff3e5548</item>
+        <item name="launcherLine">#ff293b31</item>
+        <item name="launcherSurface">#ff121f19</item>
+    </style>
+    <style name="Palette.Midnight" parent="@style/Palette">
+        <item name="android:colorBackground">#ff0a1020</item>
+        <item name="android:colorBackgroundFloating">#ff1b2942</item>
+        <item name="launcherEdge">#ff3b506e</item>
+        <item name="launcherLine">#ff26364f</item>
+        <item name="launcherSurface">#ff111b30</item>
+    </style>
+    <style name="Palette.Oled" parent="@style/Palette">
+        <item name="android:colorBackground">#ff000000</item>
+        <item name="android:colorBackgroundFloating">#ff151515</item>
+        <item name="launcherEdge">#ff404040</item>
+        <item name="launcherLine">#ff252525</item>
+        <item name="launcherSurface">#ff0a0a0a</item>
+    </style>
+    <style name="Palette.Plum" parent="@style/Palette">
+        <item name="android:colorBackground">#ff160e1a</item>
+        <item name="android:colorBackgroundFloating">#ff302138</item>
+        <item name="launcherEdge">#ff564160</item>
+        <item name="launcherLine">#ff3d2d46</item>
+        <item name="launcherSurface">#ff211727</item>
+    </style>
+    <style name="TextAppearance.Compat.Notification" parent="@android:style/TextAppearance.Material.Notification" />
+    <style name="TextAppearance.Compat.Notification.Info" parent="@android:style/TextAppearance.Material.Notification.Info" />
+    <style name="TextAppearance.Compat.Notification.Line2" parent="@style/TextAppearance.Compat.Notification.Info" />
+    <style name="TextAppearance.Compat.Notification.Time" parent="@android:style/TextAppearance.Material.Notification.Time" />
+    <style name="TextAppearance.Compat.Notification.Title" parent="@android:style/TextAppearance.Material.Notification.Title" />
+    <style name="Widget.Compat.NotificationActionContainer" parent="">
+        <item name="android:background">@drawable/notification_action_background</item>
+    </style>
+    <style name="Widget.Compat.NotificationActionText" parent="">
+        <item name="android:textAppearance">?android:textAppearanceButton</item>
+        <item name="android:textSize">@dimen/notification_action_text_size</item>
+        <item name="android:textColor">@color/secondary_text_default_material_light</item>
+    </style>
+</resources>

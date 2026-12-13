@@ -1,16 +1,45 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application
-        android:allowBackup="false"
-        android:label="GDroid Reconstruction"
-        android:supportsRtl="true">
-        <activity
-            android:name=".LauncherActivity"
-            android:exported="true">
+<?xml version="1.0" encoding="utf-8" standalone="no"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="35" android:compileSdkVersionCodename="15" package="com.gmodvr.flat" platformBuildVersionCode="35" platformBuildVersionName="15">
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.hardware.gamepad" android:required="false"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:maxSdkVersion="29" android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:maxSdkVersion="29" android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <application android:allowBackup="false" android:appCategory="game" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/data_extraction_rules" android:extractNativeLibs="true" android:fullBackupContent="false" android:hasFragileUserData="true" android:icon="@drawable/ic_launcher" android:label="@string/app_name" android:name="com.gmodvr.flat.FlatApplication" android:requestLegacyExternalStorage="true" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">
+        <meta-data android:name="com.gmodvr.UPDATE_ABI" android:value="arm64-v8a"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="true" android:name="com.gmodvr.flat.LauncherActivity">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:enableOnBackInvokedCallback="false" android:exported="false" android:hardwareAccelerated="true" android:launchMode="singleTask" android:name="com.gmodvr.flat.GameActivity" android:process=":game" android:screenOrientation="sensorLandscape" android:theme="@style/GameTheme"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.IntroActivity" android:screenOrientation="sensorLandscape" android:theme="@style/GameTheme"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.SteamDownloadActivity"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:enableOnBackInvokedCallback="false" android:exported="false" android:name="com.gmodvr.flat.WorkshopBrowserActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.WorkshopQueueActivity"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.ModManagerActivity"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.CustomButtonsActivity"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:enableOnBackInvokedCallback="false" android:exported="false" android:name="com.gmodvr.flat.TouchLayoutActivity" android:screenOrientation="sensorLandscape"/>
+        <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.gmodvr.flat.ImportService"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.ProfileActivity"/>
+        <activity android:configChanges="density|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode" android:exported="false" android:name="com.gmodvr.flat.UpdateSettingsActivity"/>
+        <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.gmodvr.flat.UpdateDownloadService"/>
+        <receiver android:exported="false" android:name="com.gmodvr.flat.UpdateInstallReceiver"/>
+        <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.gmodvr.flat.SteamDownloadService"/>
+        <provider android:authorities="com.gmodvr.flat.steam_identity" android:exported="false" android:grantUriPermissions="false" android:name="com.gmodvr.flat.SteamIdentityProvider"/>
+        <provider android:authorities="com.gmodvr.flat.diagnostics" android:exported="false" android:grantUriPermissions="true" android:name="com.gmodvr.flat.DiagnosticsProvider"/>
+        <provider android:authorities="com.gmodvr.flat.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+            <meta-data android:name="okhttp3.internal.platform.PlatformInitializer" android:value="androidx.startup"/>
+        </provider>
     </application>
 </manifest>

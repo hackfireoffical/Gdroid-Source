@@ -1,0 +1,7 @@
+STATUS: SOURCE TREE RECONSTRUCTED (BEST EFFORT)
+Java source files: 4,941 (from three DEX files)
+App Java files: 158 plus generated app R class expected from AGP
+Native libraries: preserved as ARM64 binaries; native source unavailable
+Resources/assets/manifest: copied from APKTool decode
+Build: NOT VERIFIED; Android SDK platform/NDK absent in analysis environment
+JADX reported decompilation errors: 84

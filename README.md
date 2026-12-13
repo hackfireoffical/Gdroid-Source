@@ -1,53 +1,34 @@
-# GDroid 0.1.31 — reconstruction workspace
+# GDroid 0.1.31 — reconstructed Android project
 
-This repository is a **best-effort reconstruction workspace**, not the original upstream source code.
+This is a **best-effort source reconstruction** from the official 0.1.31 APK, not the original upstream source tree. The upstream public repository did not contain the Android app implementation.
 
-The original public GDroid repository did not contain the Android app implementation. We analyzed the 0.1.31 APK and prepared this clean Android project scaffold so the missing pieces can be investigated and rebuilt collaboratively.
+## Included
+- JADX-decompiled Java sources from all three DEX files (application and bundled Java/Kotlin libraries).
+- APKTool-decoded Android manifest and resources.
+- Packaged assets, including the embedded Source runtime archive and its manifests.
+- Original prebuilt ARM64 native libraries (`.so`). These are binaries, not reconstructed C/C++ source.
+- A starter Android Gradle project configured for namespace `com.gmodvr.flat`, compile/target SDK 35, min SDK 26, and version 0.1.31.
 
-## Current state
+## Important limitations
+1. Decompiled Java is approximate. JADX reported 84 decompilation errors; some methods may be incomplete or not compile.
+2. The Source engine and other native libraries are preserved as prebuilt ARM64 binaries. Their original C/C++ source is not present and cannot be recovered from machine code in its original form.
+3. Generated Android resource identifiers and framework/library details may need manual repair before the project compiles.
+4. The Box image used for this analysis does not have a full Android SDK platform/NDK installation, so an Android build has **not** been verified here.
+5. The included game/runtime assets and native libraries may be subject to separate copyright and license terms. Keep this reconstruction private unless redistribution is authorized. This project does not include the user's separately licensed Garry's Mod game data.
 
-- Package ID: `com.gmodvr.flat`
-- Version: `0.1.31` (versionCode `107`)
-- Minimum Android: API 26
-- Compile/target SDK: 35
-- Native ABI observed in the APK: `arm64-v8a`
-- Android Gradle Plugin: 8.7.3
-- Build status: **not yet verified**
-
-## Repository contents
-
-- Gradle project configuration.
-- Minimal placeholder launcher activity and manifest.
-- Reconstruction status and static analysis report.
-- Notes explaining what was recovered and what still needs work.
-
-## What is intentionally not committed
-
-The original APK, JADX-decompiled application/library code, embedded runtime/game assets, and prebuilt native engine libraries are not included in this public repository. Those materials may be copyrighted or subject to third-party redistribution terms. They remain in the private analysis workspace; only publish them after confirming the relevant permissions and licenses.
-
-## Important technical limitations
-
-1. Decompiled Java is approximate and JADX reported 84 decompilation errors.
-2. Native C/C++ source cannot be recovered exactly from compiled `.so` binaries.
-3. The original app's runtime/game data is not the same thing as source code.
-4. This clean scaffold is not yet a functional GDroid replacement. It is the starting point for rebuilding and validating components one at a time.
-
-## Build
-
-With JDK 17, Android SDK Platform 35, and Android Build Tools installed:
+## Build attempt
+Install Android Studio or Android SDK command-line tools with platform 35 and Build Tools 35.x, then run:
 
 ```bash
 gradle assembleDebug
 ```
 
-A successful build of this placeholder only verifies the scaffold, not GDroid functionality.
+Expect compilation fixes may be needed because this is decompiled code, not a clean original source checkout.
 
-## Analysis provenance
-
-Original APK SHA-256:
-
-```
-c98c7128102bbd7c3ec8e1cd9b7103d1da3a3ff506c50ea0bae5111549a5d71d
-```
-
-See [REVERSE_ENGINEERING_REPORT.md](REVERSE_ENGINEERING_REPORT.md) for the static analysis summary and limitations.
+## Provenance
+- Original artifact: GDroid 0.1.31 release APK.
+- Package: `com.gmodvr.flat`
+- Version code: 107
+- APK SHA-256: `c98c7128102bbd7c3ec8e1cd9b7103d1da3a3ff506c50ea0bae5111549a5d71d`
+- Decompiled with JADX; manifest/resources decoded with APKTool.
+- Static analysis notes: see `REVERSE_ENGINEERING_REPORT.md` in the parent analysis directory.
