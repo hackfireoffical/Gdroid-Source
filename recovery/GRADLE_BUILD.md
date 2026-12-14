@@ -39,3 +39,15 @@ validation on a compatible Android device before it should be considered tested.
 This is a bytecode-preserving reconstruction path, not a claim that the original
 Java/Kotlin source has been recovered completely. Native C/C++ source is not
 reconstructed; original native libraries are retained as binaries.
+
+## ARM ABI builds
+
+The workflow at `.github/workflows/android-arm.yml` defines separate ARM64
+(`arm64-v8a`) and ARMv7 32-bit (`armeabi-v7a`) build jobs. The Gradle
+configuration accepts the target ABI through `-PtargetAbi=<abi>`.
+
+At present, the recovered APK contains the 35 native libraries only for
+`arm64-v8a`. Therefore the ARM64 job can build, while the ARMv7 job is
+intentionally skipped until a complete matching 32-bit native library set is
+added under `app/src/main/jniLibs/armeabi-v7a/`. Producing an ARMv7 APK without
+those libraries would create an APK that is not expected to run correctly.
