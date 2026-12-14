@@ -46,6 +46,15 @@ For `com.gmodvr.flat.GameActivity`, all four declared native methods had matchin
 
 These are static symbol/candidate matches, not proof that the library loads, registers those methods, or invokes them at runtime. Some native-library relocation analysis was partial, so the inventory must not be interpreted as complete native-code recovery.
 
+REA's direct-invoke trace also identified the Java-side callers:
+
+- `nativeCheckAddons` is called from `onResume` and after the add-on edit handler applies enable/disable/delete changes.
+- `nativeSetForeground` is called through `setDiagnosticForeground(true)` on resume and `setDiagnosticForeground(false)` on pause.
+- `nativeTouchControlsChanged` is called after custom touch controls are installed from the touch-controls activity result.
+- `nativeTrimMemory` is called from `onTrimMemory(int)` after the Android superclass callback.
+
+These call relationships are derived from DEX invoke instructions and decompiled method bodies; they do not establish native-side behavior.
+
 ## Java decompilation findings and repairs
 
 REA's class/method inspection confirmed the exact DEX method descriptors and overload identities for the four app methods that had invalid `??` type placeholders in the earlier JADX export. REA did not automatically repair those bodies; it returned the same invalid Java fragments. An independent CFR pass supplied useful cross-checks, but CFR also failed to structure several exception-heavy methods, so it was not treated as authoritative source.
