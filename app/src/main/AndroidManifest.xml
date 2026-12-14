@@ -36,9 +36,9 @@
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.gmodvr.flat.UpdateDownloadService"/>
         <receiver android:exported="false" android:name="com.gmodvr.flat.UpdateInstallReceiver"/>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.gmodvr.flat.SteamDownloadService"/>
-        <provider android:authorities="com.gmodvr.flat.steam_identity" android:exported="false" android:grantUriPermissions="false" android:name="com.gmodvr.flat.SteamIdentityProvider"/>
-        <provider android:authorities="com.gmodvr.flat.diagnostics" android:exported="false" android:grantUriPermissions="true" android:name="com.gmodvr.flat.DiagnosticsProvider"/>
-        <provider android:authorities="com.gmodvr.flat.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+        <provider android:authorities="com.gmodvr.debug.steam_identity" android:exported="false" android:grantUriPermissions="false" android:name="com.gmodvr.flat.SteamIdentityProvider"/>
+        <provider android:authorities="com.gmodvr.debug.diagnostics" android:exported="false" android:grantUriPermissions="true" android:name="com.gmodvr.flat.DiagnosticsProvider"/>
+        <provider android:authorities="com.gmodvr.debug.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
             <meta-data android:name="okhttp3.internal.platform.PlatformInitializer" android:value="androidx.startup"/>
         </provider>
     </application>
