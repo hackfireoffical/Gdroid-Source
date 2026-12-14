@@ -89,143 +89,79 @@ final class WorkshopIntegrity {
         write(file, null, progress);
     }
 
-    /* JADX WARN: Multi-variable type inference failed */
-    /* JADX WARN: Type inference failed for: r2v0, types: [java.util.List] */
-    /* JADX WARN: Type inference failed for: r2v1 */
-    /* JADX WARN: Type inference failed for: r2v13 */
-    /* JADX WARN: Type inference failed for: r2v2, types: [java.nio.file.Path] */
-    /* JADX WARN: Type inference failed for: r2v3 */
-    /* JADX WARN: Type inference failed for: r2v4 */
-    /* JADX WARN: Type inference failed for: r2v5 */
-    /* JADX WARN: Type inference failed for: r2v8 */
-    public static void write(File file, List<Entry> list, Progress progress) throws Exception {
-        HashMap map;
-        DataOutputStream dataOutputStream;
-        Throwable th;
-        Path path;
-        long j;
-        String str;
-        long j2;
-        long jCrc;
-        File file2 = file;
-        ?? Files = files(file);
-        if (Files.isEmpty()) {
+    public static void write(File root, List<Entry> expectedEntries, Progress progress) throws Exception {
+        List<String> paths = files(root);
+        if (paths.isEmpty()) {
             throw new IOException("Addon has no content files");
         }
-        long jAddExact = 0;
-        if (list != null) {
-            if (list.size() != Files.size()) {
+
+        HashMap<String, Entry> expectedByPath = null;
+        if (expectedEntries != null) {
+            if (expectedEntries.size() != paths.size()) {
                 throw new IOException("Addon changed after extraction");
             }
-            map = new HashMap();
-            for (Entry entry : list) {
-                if (entry != null && entry.size >= 0) {
-                    long j3 = entry.crc;
-                    if (j3 < 0 || j3 > SteamID.ACCOUNT_ID_MASK || map.put(entry.path, entry) != null) {
-                    }
+            expectedByPath = new HashMap<>();
+            for (Entry entry : expectedEntries) {
+                if (entry == null || entry.size < 0 || entry.crc < 0
+                        || entry.crc > SteamID.ACCOUNT_ID_MASK
+                        || expectedByPath.put(entry.path, entry) != null) {
+                    throw new IOException("Invalid extracted addon checksums");
                 }
-                throw new IOException("Invalid extracted addon checksums");
             }
         }
-        map = null;
-        Iterator it = Files.iterator();
-        long jAddExact2 = 0;
-        while (it.hasNext()) {
-            jAddExact2 = Math.addExact(jAddExact2, SteamFiles.inside(file2, (String) it.next()).length());
+
+        long totalBytes = 0L;
+        for (String relativePath : paths) {
+            totalBytes = Math.addExact(totalBytes, SteamFiles.inside(root, relativePath).length());
         }
-        Path pathCreateTempFile = Files.createTempFile(file.toPath().toAbsolutePath().getParent(), ".gmodvr-files-", ".tmp", new FileAttribute[0]);
+
+        Path temporaryFile = Files.createTempFile(
+                root.toPath().toAbsolutePath().getParent(),
+                ".gmodvr-files-", ".tmp", new FileAttribute[0]);
         try {
-            DataOutputStream dataOutputStream2 = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(pathCreateTempFile.toFile())));
-            try {
-                try {
-                    dataOutputStream2.writeInt(MAGIC);
-                    dataOutputStream2.writeInt(Files.size());
-                    Iterator it2 = Files.iterator();
-                    while (it2.hasNext()) {
-                        try {
-                            String str2 = (String) it2.next();
-                            File fileInside = SteamFiles.inside(file2, str2);
-                            long length = fileInside.length();
-                            if (map == null) {
-                                j = length;
-                                path = pathCreateTempFile;
-                                dataOutputStream = dataOutputStream2;
-                                str = str2;
-                                j2 = jAddExact2;
-                                try {
-                                    jCrc = crc(fileInside, str2, jAddExact, jAddExact2, progress);
-                                } catch (Throwable th2) {
-                                    th = th2;
-                                    th = th;
-                                    Files = path;
-                                    try {
-                                        dataOutputStream.close();
-                                        throw th;
-                                    } catch (Throwable th3) {
-                                        th.addSuppressed(th3);
-                                        throw th;
-                                    }
-                                }
-                            } else {
-                                path = pathCreateTempFile;
-                                j = length;
-                                dataOutputStream = dataOutputStream2;
-                                str = str2;
-                                j2 = jAddExact2;
-                                check();
-                                Entry entry2 = (Entry) map.get(str);
-                                if (entry2 == null || entry2.size != j) {
-                                    throw new IOException("Addon changed after extraction");
-                                }
-                                long j4 = entry2.crc;
-                                if (progress != null) {
-                                    progress.update(str, Math.addExact(jAddExact, j), j2);
-                                }
-                                jCrc = j4;
-                            }
-                            if (fileInside.length() != j) {
-                                throw new IOException("Addon changed while installing");
-                            }
-                            dataOutputStream.writeUTF(str);
-                            dataOutputStream.writeLong(j);
-                            dataOutputStream.writeInt((int) jCrc);
-                            jAddExact = Math.addExact(jAddExact, j);
-                            file2 = file;
-                            it2 = it2;
-                            dataOutputStream2 = dataOutputStream;
-                            pathCreateTempFile = path;
-                            jAddExact2 = j2;
-                        } catch (Throwable th4) {
-                            th = th4;
-                            path = pathCreateTempFile;
-                            dataOutputStream = dataOutputStream2;
+            try (DataOutputStream output = new DataOutputStream(
+                    new BufferedOutputStream(new FileOutputStream(temporaryFile.toFile())))) {
+                output.writeInt(MAGIC);
+                output.writeInt(paths.size());
+                long processedBytes = 0L;
+
+                for (String relativePath : paths) {
+                    check();
+                    File contentFile = SteamFiles.inside(root, relativePath);
+                    long size = contentFile.length();
+                    long checksum;
+                    if (expectedByPath == null) {
+                        checksum = crc(contentFile, relativePath, processedBytes, totalBytes, progress);
+                    } else {
+                        Entry expected = expectedByPath.get(relativePath);
+                        if (expected == null || expected.size != size) {
+                            throw new IOException("Addon changed after extraction");
                         }
+                        if (progress != null) {
+                            progress.update(relativePath, Math.addExact(processedBytes, size), totalBytes);
+                        }
+                        checksum = expected.crc;
                     }
-                    Path path2 = pathCreateTempFile;
-                    try {
-                        dataOutputStream2.close();
-                        check();
-                        Files.move(path2, new File(file, RECEIPT).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-                        Files.deleteIfExists(path2);
-                    } catch (Throwable th5) {
-                        th = th5;
-                        Files = path2;
-                        Files.deleteIfExists(Files);
-                        throw th;
+                    if (contentFile.length() != size) {
+                        throw new IOException("Addon changed while installing");
                     }
-                } catch (Throwable th6) {
-                    th = th6;
-                    Files.deleteIfExists(Files);
-                    throw th;
+                    output.writeUTF(relativePath);
+                    output.writeLong(size);
+                    output.writeInt((int) checksum);
+                    processedBytes = Math.addExact(processedBytes, size);
                 }
-            } catch (Throwable th7) {
-                Files = pathCreateTempFile;
-                dataOutputStream = dataOutputStream2;
-                th = th7;
             }
-        } catch (Throwable th8) {
-            th = th8;
-            Files = pathCreateTempFile;
+
+            check();
+            Files.move(temporaryFile, new File(root, RECEIPT).toPath(),
+                    StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (Throwable failure) {
+            try {
+                Files.deleteIfExists(temporaryFile);
+            } catch (Throwable cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
         }
     }
 

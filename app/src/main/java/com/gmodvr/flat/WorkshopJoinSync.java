@@ -75,59 +75,53 @@ final class WorkshopJoinSync {
         }
     }
 
-    /* JADX WARN: Type inference failed for: r0v1, types: [java.util.Map] */
-    /* JADX WARN: Type inference failed for: r0v4 */
-    /* JADX WARN: Type inference failed for: r0v5, types: [java.util.List, java.util.List<com.gmodvr.flat.WorkshopJoinSync$Requirement>] */
-    /* JADX WARN: Type inference failed for: r0v6 */
-    /* JADX WARN: Type inference failed for: r0v7 */
-    /* JADX WARN: Type inference failed for: r0v8 */
-    public static List<Requirement> parse(String str) {
-        Requirement requirement;
-        LinkedHashMap linkedHashMap = new LinkedHashMap();
-        String[] strArrSplit = (str == null ? "" : str).split(",");
-        int length = strArrSplit.length;
-        int i = 0;
-        int i2 = 0;
-        ?? EmptyList = linkedHashMap;
-        while (i < length) {
-            String[] strArrSplit2 = strArrSplit[i].trim().split(":", -1);
-            boolean z = true;
-            if (strArrSplit2.length == 1 || strArrSplit2.length == 3 || (strArrSplit2.length == 4 && strArrSplit2[3].matches("[01]"))) {
-                try {
-                    if (strArrSplit2[0].matches("[0-9]{1,20}")) {
-                        long unsignedLong = Long.parseUnsignedLong(strArrSplit2[0]);
-                        long j = strArrSplit2.length >= 3 ? Long.parseLong(strArrSplit2[1]) : 0L;
-                        long j2 = strArrSplit2.length >= 3 ? Long.parseLong(strArrSplit2[2]) : 0L;
-                        if (strArrSplit2.length != 4 || !strArrSplit2[3].equals("1")) {
-                            z = false;
-                        }
-                        if (unsignedLong != 0 && j >= 0 && j <= SteamID.ACCOUNT_ID_MASK && j2 >= 0 && j2 <= SteamID.ACCOUNT_ID_MASK && ((requirement = (Requirement) EmptyList.get(Long.valueOf(unsignedLong))) == null || (!z && requirement.shared))) {
-                            if (!z && (i2 = i2 + 1) > 10000) {
-                                EmptyList = Collections.emptyList();
-                                return EmptyList;
-                            }
-                            EmptyList.put(Long.valueOf(unsignedLong), new Requirement(unsignedLong, j, j2, z));
-                        }
-                    }
-                } catch (NumberFormatException unused) {
+    public static List<Requirement> parse(String value) {
+        LinkedHashMap<Long, Requirement> requirements = new LinkedHashMap<>();
+        String[] entries = (value == null ? "" : value).split(",");
+        int acceptedUnshared = 0;
+
+        for (String entry : entries) {
+            String[] fields = entry.trim().split(":", -1);
+            if (fields.length != 1 && fields.length != 3
+                    && !(fields.length == 4 && fields[3].matches("[01]"))) {
+                continue;
+            }
+            try {
+                if (!fields[0].matches("[0-9]{1,20}")) {
                     continue;
                 }
+                long id = Long.parseUnsignedLong(fields[0]);
+                long time = fields.length >= 3 ? Long.parseLong(fields[1]) : 0L;
+                long crc = fields.length >= 3 ? Long.parseLong(fields[2]) : 0L;
+                boolean shared = fields.length == 4 && fields[3].equals("1");
+
+                Requirement previous = requirements.get(id);
+                if (id == 0L || time < 0L || time > SteamID.ACCOUNT_ID_MASK
+                        || crc < 0L || crc > SteamID.ACCOUNT_ID_MASK
+                        || (previous != null && (shared || !previous.shared))) {
+                    continue;
+                }
+                if (!shared && ++acceptedUnshared > 10000) {
+                    return Collections.emptyList();
+                }
+                requirements.put(id, new Requirement(id, time, crc, shared));
+            } catch (NumberFormatException ignored) {
+                // Ignore malformed numeric fields, matching the original parser.
             }
-            i++;
-            EmptyList = EmptyList;
         }
-        ArrayList arrayList = new ArrayList();
-        for (Requirement requirement2 : EmptyList.values()) {
-            if (!requirement2.shared) {
-                arrayList.add(requirement2);
+
+        ArrayList<Requirement> result = new ArrayList<>();
+        for (Requirement requirement : requirements.values()) {
+            if (!requirement.shared) {
+                result.add(requirement);
             }
         }
-        for (Requirement requirement3 : EmptyList.values()) {
-            if (requirement3.shared && arrayList.size() < 10000) {
-                arrayList.add(requirement3);
+        for (Requirement requirement : requirements.values()) {
+            if (requirement.shared && result.size() < 10000) {
+                result.add(requirement);
             }
         }
-        return arrayList;
+        return result;
     }
 
     public static void run(File file, List<Requirement> list, Backend backend, Progress progress) throws Exception {

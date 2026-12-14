@@ -24,45 +24,34 @@ final class GlProbe {
     private GlProbe() {
     }
 
-    /* JADX WARN: Type inference failed for: r1v0, types: [java.lang.String, java.util.concurrent.ExecutorService] */
-    public static synchronized String report(long j) {
-        ?? r1 = cached;
-        if (r1 != 0) {
-            return r1;
+    public static synchronized String report(long timeoutMillis) {
+        if (cached != null) {
+            return cached;
         }
-        try {
-            ExecutorService executorServiceNewSingleThreadExecutor = Executors.newSingleThreadExecutor(new ThreadFactory() { // from class: com.gmodvr.flat.GlProbe$$ExternalSyntheticLambda0
-                @Override // java.util.concurrent.ThreadFactory
-                public final Thread newThread(Runnable runnable) {
-                    return GlProbe.lambda$report$0(runnable);
-                }
-            });
-            try {
-                String str = (String) executorServiceNewSingleThreadExecutor.submit(new Callable() { // from class: com.gmodvr.flat.GlProbe$$ExternalSyntheticLambda1
-                    @Override // java.util.concurrent.Callable
-                    public final Object call() {
-                        return GlProbe.probe();
-                    }
-                }).get(j, TimeUnit.MILLISECONDS);
-                cached = str;
-                executorServiceNewSingleThreadExecutor.shutdownNow();
-                return str;
-            } catch (TimeoutException unused) {
-                String str2 = "GL probe: timed out after " + j + " ms\n";
-                executorServiceNewSingleThreadExecutor.shutdownNow();
-                return str2;
-            } catch (Throwable th) {
-                th = th;
-                if ((th instanceof ExecutionException) && th.getCause() != null) {
-                    th = th.getCause();
-                }
-                String str3 = "GL probe failed: " + th + "\n";
-                executorServiceNewSingleThreadExecutor.shutdownNow();
-                return str3;
+        ExecutorService executor = Executors.newSingleThreadExecutor(new ThreadFactory() {
+            @Override
+            public Thread newThread(Runnable runnable) {
+                return GlProbe.lambda$report$0(runnable);
             }
-        } catch (Throwable th2) {
-            r1.shutdownNow();
-            throw th2;
+        });
+        try {
+            String result = executor.submit(new Callable<String>() {
+                @Override
+                public String call() {
+                    return GlProbe.probe();
+                }
+            }).get(timeoutMillis, TimeUnit.MILLISECONDS);
+            cached = result;
+            return result;
+        } catch (TimeoutException timeout) {
+            return "GL probe: timed out after " + timeoutMillis + " ms\n";
+        } catch (Throwable failure) {
+            if (failure instanceof ExecutionException && failure.getCause() != null) {
+                failure = failure.getCause();
+            }
+            return "GL probe failed: " + failure + "\n";
+        } finally {
+            executor.shutdownNow();
         }
     }
 
