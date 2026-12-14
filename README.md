@@ -5,3 +5,7 @@ The complete DEX disassembly is archived in [`recovery/GDroid-0.1.31-smali-sourc
 
 
 Additional REA static-analysis findings and targeted Java-source repairs: [`recovery/REA_ANALYSIS.md`](recovery/REA_ANALYSIS.md).
+
+## Working Gradle build
+
+See [recovery/GRADLE_BUILD.md](recovery/GRADLE_BUILD.md) for the verified Gradle build path. The app packages recovered DEX-derived bytecode while the incomplete JADX Java listing remains for reference.

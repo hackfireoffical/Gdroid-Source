@@ -19,7 +19,9 @@ android {
 
     sourceSets {
         main {
-            java.srcDirs = ['src/main/java']
+            // The JADX Java listing is retained under src/main/java for reference, but is not
+            // compile-ready. Build from the recovered DEX-derived class archive instead.
+            java.srcDirs = []
             res.srcDirs = ['src/main/res']
             assets.srcDirs = ['src/main/assets']
             jniLibs.srcDirs = ['src/main/jniLibs']
@@ -35,4 +37,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Recovered from the original DEX files; preserves exact executable bytecode.
+    implementation files('libs/gdroid-recovered-bytecode.jar')
 }
